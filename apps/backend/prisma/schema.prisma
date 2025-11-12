@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// For PostgreSQL (recommended):
+ datasource db {
+   provider = "postgresql"
+   url      = env("DATABASE_URL")
+ }
+
+// For SQLite (simpler setup, uncomment and comment out PostgreSQL above):
+//datasource db {
+//  provider = "sqlite"
+//  url      = "file:./dev.db"
+//}
+
+model Wallet {
+  id        String       @id @default(cuid())
+  address   String       @unique
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  transactions Transaction[]
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  hash        String   @unique
+  fromAddress String
+  toAddress   String
+  amount      String
+  blockNumber BigInt
+  gasUsed     BigInt?
+  gasPrice    BigInt?
+  timestamp   DateTime
+  status      String
+  walletId    String?
+  wallet      Wallet?  @relation(fields: [walletId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([fromAddress])
+  @@index([toAddress])
+  @@index([timestamp])
+}
+
